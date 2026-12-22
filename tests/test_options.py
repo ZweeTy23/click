@@ -4147,3 +4147,24 @@ def test_flag_value_on_option_with_zero_or_one_args(flag_type, args, expect_outp
     result = runner.invoke(cmd, args)
     assert result.exit_code == 0
     assert result.output == expect_output
+
+
+def test_show_envvar_auto_envvar_prefix_in_error_hint(runner):
+    cli = click.Command(
+        "cli",
+        params=[click.Option(["--port"], type=int, show_envvar=True, required=True)],
+        context_settings={"auto_envvar_prefix": "MYAPP"},
+    )
+    result = runner.invoke(cli)
+    assert result.exit_code == 2
+    assert "Error: Missing option '--port' (env var: 'MYAPP_PORT')." in result.output
+
+    result = runner.invoke(cli, ["--port", "x"])
+    assert result.exit_code == 2
+    assert "(env var: 'MYAPP_PORT')" in result.output
+
+    # No env var shown unless show_envvar is set.
+    cli.params[0].show_envvar = False
+    result = runner.invoke(cli)
+    assert "env var" not in result.output
+

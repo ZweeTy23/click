@@ -2,6 +2,9 @@
 
 Unreleased
 
+- Error messages for an option with `show_envvar=True` include the environment
+  variable derived from `auto_envvar_prefix`, as the help page already does.
+  {issue}`3914`
 - The old parser, deprecated in 8.2, is removed. {meth}`Command.parse_args`
   parses arguments directly. {issue}`2205`
 
